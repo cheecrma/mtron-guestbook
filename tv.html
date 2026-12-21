@@ -32,27 +32,23 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 /* ---------- wall ---------- */
 #wall{position:fixed;inset:0;overflow:hidden;background:radial-gradient(70% 55% at 50% 22%,#235746 0%,transparent 70%),radial-gradient(130% 100% at 50% 100%,#0b261f 0%,var(--bg) 60%)}
 #wall canvas.full{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#snowBack{z-index:0}
+#wall #stage{z-index:3;pointer-events:auto}
 #whead{position:absolute;left:50%;top:max(4.5vh,30px);transform:translateX(-50%);text-align:center;z-index:2;white-space:nowrap;pointer-events:none}
 #whead .ev{font-size:clamp(12px,1.6vh,26px);letter-spacing:.04em}
 #whead .mc{font-size:clamp(44px,8.6vh,150px);margin:-.26em -.4em -.3em}
 .mc.ko{font-family:"Nanum Pen Script",cursive;letter-spacing:.02em;padding:.12em .3em}
-#whead .mc.ko{font-size:clamp(52px,10.5vh,180px);margin:-.06em -.3em -.1em}
+#whead .mc.ko{font-size:clamp(52px,10.5vh,180px);margin:-.06em -.3em -.1em;position:relative;filter:none}
+/* 성능: 빛 번짐(filter)은 매 프레임 다시 그려져 무거워서, 제목 뒤 고정된 금빛 후광으로 대신함 */
+#whead::before{content:"";position:absolute;left:50%;top:52%;width:34em;height:9em;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(233,198,117,.16),rgba(233,198,117,.06) 55%,transparent);z-index:-1;pointer-events:none}
 #whead .guide{font-size:clamp(12px,1.6vh,24px);color:var(--soft);opacity:.85;letter-spacing:.02em}
 #whead .guide b{color:var(--gold);font-weight:400}
-#field{position:absolute;inset:0;z-index:3}
-.it{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform;transition:opacity .9s}
-.it canvas{display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.28))}
-.it.pending{display:none}
-.it.leaving{opacity:0!important;transition:opacity 2.6s ease-in}
-.mod .it{cursor:pointer}.mod .it:hover canvas{outline:2px dashed var(--mus);outline-offset:4px}
 #fx{z-index:4}
-#cap{position:absolute;left:50%;top:60%;z-index:5;transform:translate(-50%,14px);opacity:0;transition:opacity .5s,transform .6s cubic-bezier(.2,1.3,.4,1);text-align:center;background:rgba(13,42,34,.72);backdrop-filter:blur(6px);border-radius:28px;padding:.5em 1.4em .7em;box-shadow:0 0 0 1px rgba(233,198,117,.35),0 20px 40px rgba(0,0,0,.35);max-width:80vw;pointer-events:none}
+#cap{position:absolute;left:50%;top:60%;z-index:5;transform:translate(-50%,14px);opacity:0;transition:opacity .5s,transform .6s cubic-bezier(.2,1.3,.4,1);text-align:center;background:rgba(13,42,34,.86);border-radius:28px;padding:.5em 1.4em .7em;box-shadow:0 0 0 1px rgba(233,198,117,.35),0 20px 40px rgba(0,0,0,.35);max-width:80vw;pointer-events:none}
 #cap.on{opacity:1;transform:translate(-50%,0)}
 #cap b{display:block;font:400 clamp(30px,5.4vh,84px)/1.05 "Nanum Pen Script",cursive;color:var(--gold)}
 #cap span{display:block;font-size:clamp(15px,2.4vh,36px);color:var(--ink)}
 #cap span:empty{display:none}
-.qr{position:absolute;right:2vw;bottom:3vh;z-index:6;display:flex;flex-direction:column;align-items:center;gap:.55em;padding:10px 10px 9px;border-radius:18px;background:rgba(13,42,34,.5);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(233,198,117,.28),0 14px 32px rgba(0,0,0,.35);color:var(--soft);font-size:clamp(11px,1.3vh,19px);letter-spacing:.06em;line-height:1}
+.qr{position:absolute;right:2vw;bottom:3vh;z-index:6;display:flex;flex-direction:column;align-items:center;gap:.55em;padding:10px 10px 9px;border-radius:18px;background:rgba(13,42,34,.8);box-shadow:inset 0 0 0 1px rgba(233,198,117,.28),0 14px 32px rgba(0,0,0,.35);color:var(--soft);font-size:clamp(11px,1.3vh,19px);letter-spacing:.06em;line-height:1}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(233,198,117,.55),0 16px 34px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 14px rgba(233,198,117,0),0 16px 34px rgba(0,0,0,.4)}}
 #qrBox{width:clamp(88px,12vh,190px);height:clamp(88px,12vh,190px);display:grid;place-items:center;padding:5px;border-radius:10px;background:#fbf3e2;font-size:12px}
 #qrBox img,#qrBox svg{width:100%;height:100%;display:block}
@@ -68,13 +64,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 @media (max-width:700px){.wbar{left:2vw;right:2vw;flex-wrap:wrap;justify-content:flex-end;gap:6px}.wbar .btn{min-height:36px;font-size:13px;padding:0 12px}#whead .mc{font-size:min(clamp(44px,8.6vh,150px),13vw)}#whead .mc.ko{font-size:min(clamp(52px,10.5vh,180px),14vw)}}
 #modbar{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);background:var(--deep);border-radius:999px;padding:8px 8px 8px 20px;display:none;gap:8px;align-items:center;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 #modbar.on{display:flex}
-.lite .it canvas,.lite #pkArt canvas{filter:none}
+.lite #pkArt canvas{filter:none}
 .lite .mc{animation:none;filter:none;background-position:30% 0}
-.lite .qr,.lite #cap,.lite #peek,.lite #plist{backdrop-filter:none;-webkit-backdrop-filter:none}
 .lite #peek{background:rgba(5,20,16,.82)}
 .adm .wbar{opacity:.55}
-.peek .it{cursor:zoom-in}.peek .it:hover canvas{outline:2px dashed var(--gold);outline-offset:4px}
-#peek{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,20,16,.6);backdrop-filter:blur(4px);z-index:35}
+#peek{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,20,16,.8);z-index:35}
 #peek.on{display:grid}
 #peek .pk{position:relative;background:var(--ink);color:var(--deep);border-radius:clamp(22px,3vh,40px);padding:clamp(24px,3.4vh,52px) clamp(26px,3.6vh,56px) clamp(20px,2.6vh,40px);text-align:center;width:min(max(420px,58vh),90vw);box-shadow:0 30px 70px rgba(0,0,0,.55);animation:pkin .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pkin{from{transform:scale(.8);opacity:0}}
@@ -83,7 +77,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 #pkM{font-size:clamp(18px,2.8vh,40px);margin-top:6px;min-height:1.4em;word-break:keep-all}
 #pkM:empty::before{content:"(한마디 없음)";opacity:.4}
 #pkT{display:inline-block;font-size:clamp(13px,1.8vh,24px);margin-top:14px;padding:4px 12px;border-radius:999px;background:rgba(13,42,34,.08);color:rgba(13,42,34,.7)}
-#plist{position:fixed;right:1.2vw;top:calc(1.2vh + 52px);bottom:3vh;width:min(420px,46vw);z-index:9;background:rgba(13,42,34,.94);backdrop-filter:blur(6px);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 40px rgba(0,0,0,.45)}
+#plist{position:fixed;right:1.2vw;top:calc(1.2vh + 52px);bottom:3vh;width:min(420px,46vw);z-index:9;background:rgba(13,42,34,.94);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 40px rgba(0,0,0,.45)}
 #plist[hidden]{display:none}
 #peek{overflow:hidden}
 #pkWin{display:none;width:max-content;margin:0 auto 10px;padding:.3em 1.1em;border-radius:999px;background:var(--gold);color:var(--deep);font-weight:700;font-size:clamp(15px,2.2vh,30px)}
@@ -111,13 +105,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <div id="banner"></div>
 
 <section id="wall" class="view">
-  <canvas id="snowBack" class="full"></canvas>
   <header id="whead">
     <p class="ev">LS엠트론 2026 CIO × CTO</p>
     <h1 class="mc ko">5층의 밤</h1>
     <p class="guide">우측 하단 <b>QR</b>을 찍고 장식을 꾸며 남겨 주세요</p>
   </header>
-  <div id="field"></div>
+  <canvas id="stage" class="full" aria-hidden="true"></canvas>
   <canvas id="fx" class="full"></canvas>
   <div id="cap"><b></b><span></span></div>
   <div id="wstat">첫 번째 장식을 기다리고 있어요</div>
@@ -263,10 +256,13 @@ let isAdmin = false, idToken = "";
 const banner = t => { const b = $("#banner"); b.textContent = t; b.style.display = t ? "block" : "none"; };
 
 /* ---------- wall ---------- */
-const wall = $("#wall"), field = $("#field"), live = new Map(), seen = new Set();
-let first = true, started = false, queue = [], playing = false, mod = false, modTarget = null, size = 0, W = 0, H = 0, hb = 0, cy = 0, obs = [], testN = 0, shownSeq = 0;
+const wall = $("#wall"), stage = $("#stage"), field = stage, sctx = stage.getContext("2d"), live = new Map(), seen = new Set();
+let first = true, started = false, queue = [], playing = false, mod = false, modTarget = null, size = 0, W = 0, H = 0, hb = 0, cy = 0, obs = [], testN = 0, shownSeq = 0, hover = null;
 const lastShown = new Map(); /* 그림 id → 마지막으로 화면에 올라온 순번 (돌아가며 보여 주기용) */
-const back = Snow($("#snowBack"), { density: LITE ? .55 : 1.1, layers: [{ r: [.6, 1.3], v: [12, 24], a: .5 }, { r: [1.3, 2.3], v: [22, 38], a: .75 }] });
+/* 성능: 그림을 화면 요소(DOM) 수십 개로 움직이지 않고, 눈 내리는 배경과 함께 캔버스 하나(#stage)에 매 프레임 직접 그림.
+   그림자는 그림마다 처음 한 번만 그려 둔 비트맵(o.bmp)에 넣어 둠 */
+const SD = () => DPR(1.5), IPAD = LITE ? 0 : 22;
+const back = Snow(stage, { density: LITE ? .55 : 1.1, layers: [{ r: [.6, 1.3], v: [12, 24], a: .5 }, { r: [1.3, 2.3], v: [22, 38], a: .75 }] });
 const front = Snow($("#fx"), { density: LITE ? .02 : .05, layers: [{ r: [6, 13], v: [46, 76], a: .45, blur: true }] });
 const fx = Fx($("#fx"), false);
 const active = () => [...live.values()].filter(o => o.state !== "leaving");
@@ -282,11 +278,44 @@ function resizeWall() {
   const ns = Math.round(Math.min(280, Math.max(80, Math.sqrt(free / n) * .6)) / 10) * 10;
   if (ns !== size) { size = ns; for (const o of live.values()) if (o.state === "live" || o.state === "leaving") setCanvas(o, size); }
 }
-function setCanvas(o, cs) { if (o.cs === cs) return; o.cs = cs; o.el.style.width = o.el.style.height = cs + "px"; o.el.textContent = ""; o.el.appendChild(cv(o.it, cs)); }
-function place(o) {
-  const rot = o.state === "drop" ? o.rot : o.r0 + o.rot + Math.sin(o.ph * .9) * 4;
-  o.el.style.transform = `translate(${(o.x - o.cs / 2).toFixed(1)}px,${(o.y - o.cs / 2).toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${(o.k * o.sx).toFixed(3)},${(o.k * o.sy).toFixed(3)})`;
+/* 표시 크기만 조금 바뀌면 기존 비트맵을 늘리거나 줄여 쓰고, 많이 바뀔 때만 다시 그림(그림이 들어올 때마다 45개를 다시 그리던 끊김 제거) */
+function setCanvas(o, cs) {
+  o.cs = cs;
+  if (o.bmp && cs <= o.bs * 1.1 && cs >= o.bs / 1.5) return;
+  const d = SD(), full = Math.ceil((cs + IPAD * 2) * d), px = Math.round(cs * d);
+  const c = document.createElement("canvas"); c.width = c.height = full; const x = c.getContext("2d");
+  if (IPAD && P[o.it.t]) x.drawImage(shadowOf(o.it.t, cs, d, full), 0, 0, full, full);
+  x.translate(IPAD * d, IPAD * d); paint(x, o.it, px);
+  o.bmp = c; o.bs = cs;
 }
+/* 그림자: 장식 모양에서만 생기므로(획은 모양 안에만 그려짐) 모양과 크기별로 1/4 해상도로 한 번만 만들어 재사용 */
+const shadows = new Map();
+function shadowOf(t, cs, d, full) {
+  const key = t + ":" + cs + ":" + d; let sc = shadows.get(key); if (sc) return sc;
+  const q = 4, sw = Math.ceil(full / q), far = sw * 3; sc = document.createElement("canvas"); sc.width = sc.height = sw;
+  const sx = sc.getContext("2d"); sx.shadowColor = "rgba(0,0,0,.28)"; sx.shadowBlur = 10 * d / q; sx.shadowOffsetX = far; sx.shadowOffsetY = 8 * d / q;
+  sx.translate(IPAD * d / q - far, IPAD * d / q); sx.scale(cs * d / q / 200, cs * d / q / 200); sx.fill(P[t]); /* 모양은 화면 밖에 그리고 그림자만 안으로 */
+  if (shadows.size > 120) shadows.clear(); shadows.set(key, sc); return sc;
+}
+function drawItem(o, d) {
+  if (o.state === "pending" || !o.bmp || o.a <= .004) return;
+  const rot = (o.state === "drop" ? o.rot : o.r0 + o.rot + Math.sin(o.ph * .9) * 4) * Math.PI / 180, cs = Math.cos(rot), sn = Math.sin(rot), kx = o.k * o.sx * d, ky = o.k * o.sy * d;
+  const half = (o.bs / 2 + IPAD) * o.cs / o.bs;
+  sctx.globalAlpha = Math.min(1, o.a);
+  sctx.setTransform(cs * kx, sn * kx, -sn * ky, cs * ky, o.x * d, o.y * d);
+  sctx.drawImage(o.bmp, -half, -half, half * 2, half * 2);
+  if (o === hover && (mod || peek)) { sctx.globalAlpha = 1; sctx.setLineDash([6, 5]); sctx.strokeStyle = mod ? "#e2b24a" : "#e9c675"; sctx.lineWidth = 2 / o.k; sctx.strokeRect(-o.cs / 2 - 4, -o.cs / 2 - 4, o.cs + 8, o.cs + 8); sctx.setLineDash([]); }
+}
+function drawItems() {
+  const d = SD(); let top = null;
+  for (const o of live.values()) { if (o.state === "drop") { top = top || []; top.push(o); } else drawItem(o, d); }
+  if (top) for (const o of top) drawItem(o, d); /* 크게 등장하는 그림은 맨 위에 */
+  sctx.globalAlpha = 1; sctx.setTransform(d, 0, 0, d, 0, 0);
+}
+const hitTest = ev => { const r = stage.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; let best = null; for (const o of live.values()) if (o.state === "live" && Math.hypot(o.x - x, o.y - y) < o.cs * o.k * .45) best = o; return best; };
+stage.addEventListener("click", ev => { const o = hitTest(ev); if (!o) return; if (mod) askMod(o); else if (peek || !ADMIN_MODE) openPeek(o); });
+stage.addEventListener("mousemove", ev => { hover = hitTest(ev); stage.style.cursor = hover ? (peek ? "zoom-in" : "pointer") : ""; });
+const fadeTo = (o, to, secs, wait) => { o.aTo = to; o.aSpd = 1 / secs; o.aWait = wait || 0; };
 const inside = (r, x, y, m) => x > r.x1 - m && x < r.x2 + m && y > r.y1 - m && y < r.y2 + m;
 function pickSpot(m) {
   const others = active().filter(o => o.state !== "pending"); let best = [W / 2, cy], bd = -1;
@@ -299,25 +328,24 @@ function pickSpot(m) {
   return best;
 }
 function mkItem(it, state) {
-  const el = document.createElement("div"); el.className = "it"; field.appendChild(el);
   const h = hash(it.id);
-  const o = { id: it.id, it, at: +it.at || 0, shown: ++shownSeq, el, cs: 0, x: W / 2, y: cy, vx: 0, vy: 0, k: 1, sx: 1, sy: 1, r0: (h - .5) * 24, rot: 0, rv: 0, ph: h * 40, seed: h, state, test: !!it.test };
+  const o = { id: it.id, it, at: +it.at || 0, shown: ++shownSeq, bmp: null, bs: 0, cs: 0, a: 1, aTo: 1, aSpd: 1, aWait: 0, x: W / 2, y: cy, vx: 0, vy: 0, k: 1, sx: 1, sy: 1, r0: (h - .5) * 24, rot: 0, rv: 0, ph: h * 40, seed: h, state, test: !!it.test };
   lastShown.set(it.id, shownSeq);
-  el.onclick = () => { if (o.state !== "live") return; if (mod) askMod(o); else if (peek || !ADMIN_MODE) openPeek(o); };
   live.set(it.id, o); return o;
 }
+function drop1(o) { if (live.get(o.id) === o) live.delete(o.id); o.bmp = null; }
 function spawnLive(it, i) {
   const o = mkItem(it, "live"); setCanvas(o, size || 140);
   [o.x, o.y] = pickSpot(o.cs / 2); const a = rnd(0, 6.28); o.vx = Math.cos(a) * 8; o.vy = Math.sin(a) * 8;
-  o.el.style.opacity = 0; place(o); setTimeout(() => o.el.style.opacity = 1, 80 + i * 70);
+  o.a = 0; fadeTo(o, 1, .9, (80 + i * 70) / 1000);
 }
-function enqueue(it) { const o = mkItem(it, "pending"); o.el.classList.add("pending"); queue.push(o.id); }
+function enqueue(it) { const o = mkItem(it, "pending"); queue.push(o.id); }
 function leave(o) {
   o.state = "leaving";
   const d = [[o.x, -1, 0], [W - o.x, 1, 0], [o.y, 0, -1], [H - o.y, 0, 1]].sort((p, q) => p[0] - q[0])[0];
   o.vx = d[1] * 80; o.vy = d[2] * 80;
-  requestAnimationFrame(() => o.el.classList.add("leaving"));
-  setTimeout(() => { o.el.remove(); if (live.get(o.id) === o) live.delete(o.id); }, 2700);
+  fadeTo(o, 0, 2.6);
+  setTimeout(() => drop1(o), 2700);
 }
 function trim() { /* 화면에 오래 머문 그림부터 내려감 */
   const a = active().filter(o => o.state === "live").sort((x, y) => x.shown - y.shown);
@@ -330,7 +358,7 @@ function take(all) {
   $("#cnt").textContent = Math.max(all.length, knownTotal) + testN;
   const ids = new Set(all.map(i => i.id));
   for (const o of [...live.values()]) if (!o.test && !ids.has(o.id)) {
-    if (o.state === "pending") { o.el.remove(); live.delete(o.id); } else if (o.state === "live") leave(o);
+    if (o.state === "pending") drop1(o); else if (o.state === "live") leave(o);
   }
   if (first) { resizeWall(); all.forEach(i => seen.add(i.id)); all.slice(-MAX_WALL).forEach((it, i) => spawnLive(it, i)); }
   else for (const it of all) if (!seen.has(it.id)) { seen.add(it.id); enqueue(it); }
@@ -349,30 +377,30 @@ function push(x, y, B) {
 }
 async function drop(o, busy) {
   const B = Math.round(Math.min(520, Math.min(W * .5, (H - hb) * .62)));
-  setCanvas(o, B); o.el.classList.remove("pending");
-  o.state = "drop"; o.x = W / 2; o.y = cy; o.k = .001; o.sx = o.sy = 1; o.rot = 0; o.hold = false; place(o);
-  o.el.style.transition = "none"; o.el.style.opacity = 0; updStat();
+  setCanvas(o, B);
+  o.state = "drop"; o.x = W / 2; o.y = cy; o.k = .001; o.sx = o.sy = 1; o.rot = 0; o.hold = false;
+  o.a = o.aTo = 0; updStat();
   /* 1) 천천히: 반짝이가 가운데로 모이고, 작은 씨앗이 빛나며 자라남 */
   let acc = 0;
   await anim(1700, p => {
     acc += 1; if (acc % 3 === 0 && p < .85) fx.gather(o.x, o.y, B * (1.1 - p * .4), 3);
     const e = 1 - (1 - p) ** 3;
-    o.el.style.opacity = Math.min(1, p * 1.6); o.k = .02 + .16 * e; o.rot = Math.sin(p * Math.PI * 4) * 10 * p;
-    o.sx = o.sy = 1 + Math.sin(p * Math.PI * 9) * .05 * p; place(o);
+    o.a = o.aTo = Math.min(1, p * 1.6); o.k = .02 + .16 * e; o.rot = Math.sin(p * Math.PI * 4) * 10 * p;
+    o.sx = o.sy = 1 + Math.sin(p * Math.PI * 9) * .05 * p;
   });
   /* 2) 살짝 움츠림(예비 동작) */
-  await anim(220, p => { const e = p * p; o.k = .18 - .07 * e; o.sx = 1 + .18 * e; o.sy = 1 - .18 * e; o.rot *= .8; place(o); });
+  await anim(220, p => { const e = p * p; o.k = .18 - .07 * e; o.sx = 1 + .18 * e; o.sy = 1 - .18 * e; o.rot *= .8; });
   /* 3) 뿅! 탄성 있게 튀어나옴 */
-  o.rot = 0; o.el.style.opacity = 1;
+  o.rot = 0; o.a = o.aTo = 1;
   fx.ring(o.x, cy, B * .42); fx.burst(o.x, cy, B * .4, 80); push(o.x, cy, B);
-  if (!reduce) field.animate([{ transform: "scale(1)" }, { transform: "scale(1.012)" }, { transform: "none" }], { duration: 380, easing: "ease-out" });
+  if (!reduce) stage.animate([{ transform: "scale(1)" }, { transform: "scale(1.012)" }, { transform: "none" }], { duration: 380, easing: "ease-out" });
   await anim(900, p => {
     const e = 1 - Math.exp(-6 * p) * Math.cos(p * Math.PI * 3.2);
     o.k = .11 + .89 * e;
     const s = Math.sin(p * Math.PI * 3) * Math.exp(-p * 4.4);
-    o.sx = 1 - .22 * s; o.sy = 1 + .22 * s; place(o);
+    o.sx = 1 - .22 * s; o.sy = 1 + .22 * s;
   });
-  o.k = 1; o.sx = o.sy = 1; o.y = cy; place(o); o.el.style.transition = "";
+  o.k = 1; o.sx = o.sy = 1; o.y = cy;
   const cap = $("#cap");
   cap.querySelector("b").textContent = o.it.n ? String(o.it.n).slice(0, 12) : "익명의 산타";
   cap.querySelector("span").textContent = o.it.m ? String(o.it.m).slice(0, 40) : "";
@@ -381,13 +409,13 @@ async function drop(o, busy) {
   cap.classList.remove("on");
   const S = size || 140, [tx, ty] = pickSpot(S / 2), x0 = o.x, y0 = o.y, r0 = o.rot;
   fx.burst(o.x, o.y, B * .2, 18);
-  await anim(1500, p => { const e = p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2; o.k = 1 - (1 - S / B) * e; o.x = x0 + (tx - x0) * e; o.y = y0 + (ty - y0) * e; o.rot = r0 + (o.r0 - r0) * e; place(o); });
-  o.state = "live"; o.rot = o.rot - o.r0; o.k = 1; setCanvas(o, S); const a = rnd(0, 6.28); o.vx = Math.cos(a) * 12; o.vy = Math.sin(a) * 12; place(o);
+  await anim(1500, p => { const e = p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2; o.k = 1 - (1 - S / B) * e; o.x = x0 + (tx - x0) * e; o.y = y0 + (ty - y0) * e; o.rot = r0 + (o.r0 - r0) * e; });
+  o.state = "live"; o.rot = o.rot - o.r0; o.k = 1; setCanvas(o, S); const a = rnd(0, 6.28); o.vx = Math.cos(a) * 12; o.vy = Math.sin(a) * 12;
 }
 function burstExcess() { /* 한꺼번에 몰리면: 최신 3개만 큰 연출, 나머지는 바로 제자리에서 빠르게 뿅 */
   if (queue.length <= 6) return;
   let extra = queue.splice(0, queue.length - 3).map(id => live.get(id)).filter(o => o && o.state === "pending");
-  const skip = extra.length - 30; if (skip > 0) { extra.slice(0, skip).forEach(o => { o.el.remove(); live.delete(o.id); }); extra = extra.slice(skip); }
+  const skip = extra.length - 30; if (skip > 0) { extra.slice(0, skip).forEach(drop1); extra = extra.slice(skip); }
   extra.forEach((o, i) => setTimeout(() => quickPop(o), i * 220));
 }
 async function play() {
@@ -398,12 +426,12 @@ async function play() {
   playing = false;
 }
 async function quickPop(o) {
-  if (!o || o.state !== "pending" || !live.has(o.id)) return;
-  const S = size || 140; setCanvas(o, S); o.el.classList.remove("pending");
-  [o.x, o.y] = pickSpot(S / 2); o.state = "pop"; o.k = .01; o.rot = 0; o.vx = o.vy = 0; o.el.style.opacity = 1; place(o);
+  if (!o || o.state !== "pending" || live.get(o.id) !== o) return;
+  const S = size || 140; setCanvas(o, S);
+  [o.x, o.y] = pickSpot(S / 2); o.state = "pop"; o.k = .01; o.rot = 0; o.vx = o.vy = 0; o.a = o.aTo = 1;
   fx.ring(o.x, o.y, S * .3); fx.burst(o.x, o.y, S * .3, 18); updStat();
-  await anim(700, p => { o.k = .01 + .99 * (1 - Math.exp(-6 * p) * Math.cos(p * Math.PI * 3.2)); place(o); });
-  o.k = 1; o.state = "live"; const a = rnd(0, 6.28); o.vx = Math.cos(a) * 10; o.vy = Math.sin(a) * 10; place(o); trim();
+  await anim(700, p => { o.k = .01 + .99 * (1 - Math.exp(-6 * p) * Math.cos(p * Math.PI * 3.2)); });
+  o.k = 1; o.state = "live"; const a = rnd(0, 6.28); o.vx = Math.cos(a) * 10; o.vy = Math.sin(a) * 10; trim();
 }
 /* 돌아가며 보여 주기: 한 화면(최대 MAX_WALL개)에 다 못 올라간 그림도 몇 초마다 하나씩 다시 등장 */
 function rotate() {
@@ -413,13 +441,16 @@ function rotate() {
   hidden.sort((a, b) => (lastShown.get(a.id) || 0) - (lastShown.get(b.id) || 0) || a.at - b.at);
   const lives = active().filter(o => o.state === "live" && !o.test).sort((a, b) => a.shown - b.shown);
   if (lives.length >= MAX_WALL) leave(lives[0]);
-  const o = mkItem(hidden[0], "pending"); o.el.classList.add("pending"); quickPop(o);
+  quickPop(mkItem(hidden[0], "pending"));
 }
+let solid = [];
 function physics(dt) {
-  const arr = [...live.values()], solid = arr.filter(o => o.state === "live" || o.state === "drop"), max = reduce ? 3 : 15;
-  for (const o of arr) {
+  const max = reduce ? 3 : 15; solid.length = 0;
+  for (const o of live.values()) if (o.state === "live" || o.state === "drop") solid.push(o);
+  for (const o of live.values()) {
     if (o.state === "pending") continue;
-    if (o.state === "drop") { if (o.hold) { o.ph += dt; o.rot = Math.sin(o.ph * 1.5) * 4; o.sy = 1 + Math.sin(o.ph * 3) * .015; place(o); } continue; }
+    if (o.a !== o.aTo) { if (o.aWait > 0) o.aWait -= dt; else o.a = o.a < o.aTo ? Math.min(o.aTo, o.a + o.aSpd * dt) : Math.max(o.aTo, o.a - o.aSpd * dt); }
+    if (o.state === "drop") { if (o.hold) { o.ph += dt; o.rot = Math.sin(o.ph * 1.5) * 4; o.sy = 1 + Math.sin(o.ph * 3) * .015; } continue; }
     o.ph += dt * .5;
     if (o.state === "live") {
       const m = o.cs / 2;
@@ -427,7 +458,9 @@ function physics(dt) {
       o.vx += (W / 2 - o.x) / W * 6 * dt; o.vy += (cy - o.y) / H * 4 * dt; /* 가장자리에 붙은 그림은 천천히 가운데 쪽으로 */
       for (const p of solid) {
         if (p === o) continue;
-        const pr = p.cs * p.k / 2, min = (m + pr) * .9, dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy) || .01;
+        const dx = o.x - p.x, dy = o.y - p.y, min = (m + p.cs * p.k / 2) * .9;
+        if (dx > min || dx < -min || dy > min || dy < -min) continue; /* 멀리 있는 그림은 거리 계산 생략 */
+        const d = Math.hypot(dx, dy) || .01;
         if (d < min) { const f = (min - d) / min * (p.state === "drop" ? 420 : 80) * dt; o.vx += dx / d * f; o.vy += dy / d * f; }
       }
       for (const r of obs) if (inside(r, o.x, o.y, m)) {
@@ -439,7 +472,7 @@ function physics(dt) {
       const sp = Math.hypot(o.vx, o.vy); if (sp > max) { const k = Math.max(max / sp, Math.exp(-2.4 * dt)); o.vx *= k; o.vy *= k; }
       o.rv *= Math.exp(-2.2 * dt); o.rot += o.rv * dt;
     }
-    o.x += o.vx * dt; o.y += o.vy * dt; place(o);
+    o.x += o.vx * dt; o.y += o.vy * dt;
   }
 }
 const store = new Map(); let lastKey = "", fails = 0, firstPull = true, knownTotal = 0;
@@ -722,7 +755,7 @@ const FPS = QS.has("fps") ? (() => { const el = document.createElement("div"); e
 function loop(t) {
   if (LITE && lt && t - lt < 30) { requestAnimationFrame(loop); return; }
   const dt = Math.min(.05, (t - (lt || t)) / 1000); lt = t; if (FPS) FPS(t);
-  if (W) { back.step(dt); front.step(dt); fx.step(dt); physics(dt); }
+  if (W) { physics(dt); back.step(dt); drawItems(); front.step(dt); fx.step(dt); }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
